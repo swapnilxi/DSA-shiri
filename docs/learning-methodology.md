@@ -57,6 +57,8 @@ The following are **future design decisions**. They are not defined here, must n
 
 **Rule until OD-1 is resolved:** do not build gating, unlocking, completion logic, or stage-credit rules. Existing mechanics may be improved on their own merits (verified grading, hint counting, real review scheduling) without adopting a stage model.
 
+A concrete design proposal for these rules — evidence primitives, entry/exit gates, unlock and placement, regression, coverage, and the Retain ladder — is in [`stage-progression.md`](./stage-progression.md). It is proposed, not approved.
+
 ---
 
 ## 4. Verified product touchpoints (facts, not mappings)

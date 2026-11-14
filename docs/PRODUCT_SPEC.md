@@ -1,7 +1,7 @@
 # NextLevel — Product Specification
 
 **Status:** Approved vision of record (Phase 1, Step 3)
-**Companion documents:** [`NextLevel-architecture.md`](./NextLevel-architecture.md) (system design, decision log) · [`dsa-engineering-lab-mvp.md`](./dsa-engineering-lab-mvp.md) (first module design) · [`learning-methodology.md`](./learning-methodology.md) (the seven stages behind PP-1) · [`code-execution-isolation.md`](./code-execution-isolation.md) (OD-2 options, measured evidence, recommendation)
+**Companion documents:** [`NextLevel-architecture.md`](./NextLevel-architecture.md) (system design, decision log) · [`learning-methodology.md`](./learning-methodology.md) (approved seven stages) · [`stage-progression.md`](./stage-progression.md) (OD-1 progression rules, proposed) · [`dsa-engineering-lab-mvp.md`](./dsa-engineering-lab-mvp.md) (first module design) · [`code-execution-isolation.md`](./code-execution-isolation.md) (OD-2 options, measured evidence, recommendation)
 **Last updated:** 2026-11-14
 **Precedence:** This document owns *what the product is*. The architecture document owns *how it is built*. Where they disagree, that is a defect in one of them — name which, in the change that fixes it.
 
@@ -112,9 +112,9 @@ Agent names and their functional domain are approved. Persona, memory model, too
 | **6** | **Evaluate** |
 | **7** | **Retain** |
 
-**Not approved — OD-1:** entry and exit conditions, completion criteria, unlock mechanics, evidence per stage, gating thresholds, effects of assistance on credit, remediation rules, review intervals and decay, stage-level UX, and whether mastery is a stage or a separate model. These are future design decisions; implementation must not invent them.
+**Not approved — OD-1:** entry and exit conditions, completion criteria, unlock mechanics, evidence per stage, gating thresholds, effects of assistance on credit, remediation rules, review intervals and decay, stage-level UX, and whether mastery is a stage or a separate model. A concrete design proposal covering all of these is in [`stage-progression.md`](./stage-progression.md); it is **not approved**, and implementation must not adopt it before OD-1 closes.
 
-No stage is implemented, displayed, or enforced anywhere today. The existing product has ad-hoc mechanics — study sections, three-tier hints, rubric scoring, follow-up probing, review dates, XP — that a future design may draw evidence from. See [`learning-methodology.md`](./learning-methodology.md), which records the approved names and nothing more.
+No stage is implemented, displayed, or enforced anywhere today. The existing product has ad-hoc mechanics — study sections, three-tier hints, rubric scoring, follow-up probing, review dates, XP — that the proposed design draws evidence from. [`learning-methodology.md`](./learning-methodology.md) records the approved names and nothing more.
 
 ---
 
@@ -167,7 +167,7 @@ Decisions are labelled **T1–T10** here for stable traceability; the architectu
 
 | ID | Decision needed | Blocks | Notes |
 |---|---|---|---|
-| **OD-1** | **Stage progression details** — entry/exit conditions, completion criteria, unlock mechanics, evidence per stage, thresholds, remedies, review intervals | PP-1, Learning Academy, Today, Progress | Stage **names and order are APPROVED** (spec §5); only the progression rules remain open |
+| **OD-1** | **Approve the stage progression rules** — entry/exit conditions, completion criteria, unlock mechanics, evidence per stage, thresholds, remedies, review intervals | PP-1, Learning Academy, Today, Progress | Names and order APPROVED; full design proposal in [`stage-progression.md`](./stage-progression.md) with acceptance criteria in its §13, awaiting approval |
 | **OD-2** | Code execution isolation model (process isolation vs containerised worker vs hosted judge) | Engineering Lab L1–L2, methodology S3 | Comparison, measured macOS evidence, costs and a recommendation in [`code-execution-isolation.md`](./code-execution-isolation.md); **owner decision pending** |
 | **OD-3** | Agent specification: persona, memory, tools, cost ceiling, evaluation | All 8 agents beyond current prompts | Determines prompting, storage, and guardrails |
 | **OD-4** | Problem bank source and licensing (author vs licensed set) | Engineering Lab L0 | Legal/attribution implications |

@@ -95,7 +95,7 @@ Live volumes at audit: 73 questions, 22 sessions, 6 responses, 6 scores, 3 maste
 ### 3.4 Inherited constraints that shape everything below
 
 - **Single-user by construction.** No auth, no users table, no `user_id`. `user_learning_profile.id = 1`.
-- **Browser calls the Python service directly** at `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`); the `/api/*` rewrite in `next.config.ts` is dead code. CORS is what makes it work.
+- **The browser used to call the Python service directly** at `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`), with the `/api/*` rewrite in `next.config.ts` dead code and CORS making it work. Fixed in the contract step (§7.1); this line records the audited baseline, not current behaviour.
 - **Configuration is mutated over HTTP.** `POST /config/*-key` writes `backend/.env` in cleartext.
 - **Destructive endpoints are open.** `DELETE /progress/db/{table}/rows` deletes arbitrary rows.
 - **Platform-tied fallbacks.** macOS `say`/`afconvert` for TTS; Whisper runs CPU/int8 despite CoreML documentation.
@@ -192,6 +192,8 @@ Target:
 2. **The browser talks only to `/api/*`** (route handlers). The dead rewrite in `next.config.ts` is deleted at that point, not before, so behavior never breaks mid-migration.
 3. **Route handlers proxy** to `FASTAPI_URL`. Where two modules need the same data, the handler composes it — the client should not fan out.
 
+**Delivered (2026-11-14):** `src/types/api.ts` owns every response shape and `lib/api.ts` re-exports it; `src/app/api/[...path]/route.ts` proxies all methods to `FASTAPI_URL` (server-only), follows FastAPI's trailing-slash redirects internally, and returns a typed 503 envelope when the service is down; `next.config.ts` no longer declares a rewrite. Verified through the running stack: nine GET endpoints proxied with zero redirects, 404 and 503 passthrough correct, and no service address in the client bundle. The interview WebSocket stays direct per §4.2.
+
 ### 7.2 Conventions
 
 | Concern | Convention |
@@ -269,7 +271,7 @@ The socket is the highest-risk contract in the product; document it as a protoco
 
 1. ✅ **Preserve and checkpoint** — backups taken; dirty work committed and pushed to `origin/improve-ui`; DB untracked.
 2. ✅ **Make it green** — TypeScript error fixed; `tsc --noEmit` and `next build` pass; FastAPI boots from `backend/.venv` and `/health` returns 200. *(Node 22 pin recorded but not yet installed locally.)*
-3. ⬜ **Freeze the contract** — `src/types` owns the shapes; one API path; delete the dead rewrite.
+3. ✅ **Freeze the contract** — `src/types/api.ts` owns the shapes (re-exported from `lib/api.ts`), the browser calls `/api/*` through one proxy route handler, and the dead rewrite is deleted. WebSocket remains the one grandfathered direct path.
 4. ⬜ **Add the UI foundation** — `components.json`, shadcn primitives, Motion; `Shell` becomes an adapter.
 5. ⬜ **Decompose on touch** — settings (security first), practice detail, dashboard, session report.
 6. ⬜ **Harden persistence** — one repository module owns the DB path and queries; remove the unauthenticated delete surface.
