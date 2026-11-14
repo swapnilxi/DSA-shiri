@@ -9,7 +9,7 @@
 
 ## 1. Why this decision exists
 
-Stage **S3 (Independent Solve)** can only be credited from executed tests. Without execution, every "accepted" is a language model's opinion — and the current submission path already fails open to a fabricated pass (Lab doc G2). This decision sets the security boundary for that execution, and therefore what the product may honestly claim.
+Any learning stage that requires a **verified** coding result (see the approved cycle in [`learning-methodology.md`](./learning-methodology.md)) can only be evidenced by executed tests. Without execution, every "accepted" is a language model's opinion — and the current submission path already fails open to a fabricated pass (Lab doc G2). This decision sets the security boundary for that execution, and therefore what the product may honestly claim.
 
 It also gates: hosted deployment (a runner that can't contain hostile code must stay loopback-only), multi-language support, and any future multi-user mode.
 

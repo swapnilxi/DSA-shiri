@@ -125,19 +125,15 @@ Nothing in L0–L7 can ship without these, and none of them is a coding task alo
 
 ---
 
-### Relationship to the seven-stage methodology
+### Relationship to the seven-stage learning cycle
 
-The Lab produces the verified evidence that stages S2, S3, S5, S6 and S7 depend on ([`learning-methodology.md`](./learning-methodology.md) §4):
+The approved cycle is **Discover → Understand → Practice → Apply → Simulate → Evaluate → Retain** ([`learning-methodology.md`](./learning-methodology.md)). **How the Lab maps onto those stages is not approved (OD-1).** Only facts and technical dependencies belong here:
 
-| Stage | Lab contribution | Blocked by |
-|---|---|---|
-| **S2** Guided Attempt | A submission with a recorded assistance level is a first attempt | Assistance levels (OD-11) |
-| **S3** Independent Solve | All hidden tests passing at assistance A0 is the only source of a verified coding pass | L0–L2, OD-2 |
-| **S5** Stress Test | Edge-case and constraint probes, or the existing follow-up loop | Persisted follow-up evidence |
-| **S6** Transfer | A different problem sharing the same pattern tag | No pattern tag exists in `questions` today |
-| **S7** Retain | The review ladder replaces the fixed 1/3-day interval; reviews become evidence | Ladder implementation |
+- `submit-code` is the only place a coding artefact is produced, and its verdict is a model opinion today (G1, G2). Any stage that depends on a *verified* coding result cannot be credited from the Lab until execution exists (L1–L2, OD-2).
+- `dsa_submissions.next_review_at` uses a fixed 1-or-3-day interval (G9), so it cannot evidence retention beyond that window until review scheduling is designed (OD-1).
+- Items carry free-text topic/category tags only. There is no skill or pattern grouping, so per-skill progression across problems is impossible today.
 
-Until S3 can be credited, the Lab must show a coding item as capped at S2 rather than showing a percentage, because the methodology forbids awarding competence from an unverified verdict.
+Do not build stage gating, unlock logic, or stage-credit rules in the Lab before OD-1 is resolved.
 
 ---
 
