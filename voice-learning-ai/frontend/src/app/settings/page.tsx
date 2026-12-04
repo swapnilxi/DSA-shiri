@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, CheckCircle, AlertCircle, ArrowLeft, Eye, EyeOff, Key, Trash2, Cpu, Volume2, Mic, ChevronDown, Brain, PlugZap } from "lucide-react";
 import { api } from "@/lib/api";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 
@@ -21,21 +22,17 @@ const CUSTOM_MODEL = "__custom__";
 function InfoTip({ text }: { text: string }) {
   const [show, setShow] = useState(false);
   return (
-    <span className="relative inline-flex items-center ml-1.5 align-middle">
+    <>
       <button
-        onMouseEnter={() => setShow(true)}
-        onMouseLeave={() => setShow(false)}
-        onFocus={() => setShow(true)}
-        onBlur={() => setShow(false)}
-        className="w-4 h-4 rounded-full bg-surface-3 text-text-secondary text-[10px] font-bold leading-none flex items-center justify-center hover:bg-surface-3 hover:text-white"
-        aria-label="More info"
-      >i</button>
-      {show && (
-        <span className="absolute left-5 top-0 z-50 w-64 bg-surface-2 border border-border-strong rounded-xl p-3 text-xs text-text-primary leading-relaxed shadow-xl">
-          {text}
-        </span>
-      )}
-    </span>
+        type="button"
+        onClick={() => setShow((visible) => !visible)}
+        aria-expanded={show}
+        className="app-control px-2 text-sm font-semibold text-accent"
+      >
+        {show ? "Hide details" : "Details"}
+      </button>
+      {show && <span className="block rounded-lg bg-surface-2 p-3 text-sm text-text-secondary">{text}</span>}
+    </>
   );
 }
 
@@ -589,14 +586,20 @@ export default function SettingsPage() {
           { label: "Settings" },
         ]}
       />
-      <div className="min-h-screen bg-surface-0 text-white p-6">
+      <main className="app-page app-content min-h-screen bg-surface-0 text-text-primary">
         <div className="max-w-2xl mx-auto">
-          <h1 className="text-xl font-bold mb-6">Settings</h1>
+          <PageHeader title="Settings" className="mb-4" />
+          <nav className="settings-jump" aria-label="Settings sections">
+            <a href="#system-status">System</a>
+            <a href="#model-settings">Models</a>
+            <a href="#speech-settings">Voice</a>
+            <a href="#question-import">Questions</a>
+          </nav>
 
 
         {/* System status */}
         <div className="bg-surface-1 border border-border-subtle rounded-2xl p-5 mb-5">
-          <h2 className="text-sm font-semibold text-text-primary mb-4">System Status</h2>
+          <h2 id="system-status" className="text-sm font-semibold text-text-primary mb-4">System Status</h2>
           {health ? (
             <div className="space-y-2 text-sm">
               <Row label="Ollama" value={health.ollama_available ? "✅ Connected" : "❌ Not running"} />
@@ -616,7 +619,7 @@ export default function SettingsPage() {
 
         {/* Default AI Model */}
         <div className="bg-surface-1 border border-border-subtle rounded-2xl p-5 mb-5">
-          <h2 className="text-sm font-semibold text-text-primary mb-1 flex items-center gap-2">
+          <h2 id="model-settings" className="text-sm font-semibold text-text-primary mb-1 flex items-center gap-2">
             <Brain size={15} /> Default AI Model
           </h2>
           <p className="text-xs text-text-muted mb-4">
@@ -798,7 +801,7 @@ export default function SettingsPage() {
 
         {/* TTS engine */}
         <div className="bg-surface-1 border border-border-subtle rounded-2xl p-5 mb-5">
-          <h2 className="text-sm font-semibold text-text-primary mb-1 flex items-center gap-2">
+          <h2 id="speech-settings" className="text-sm font-semibold text-text-primary mb-1 flex items-center gap-2">
             <Volume2 size={15} /> Interviewer Voice
           </h2>
           <p className="text-xs text-text-muted mb-4">
@@ -810,7 +813,7 @@ export default function SettingsPage() {
             <select
               value={ttsEngine}
               onChange={(event) => setTtsEngine(event.target.value as "kokoro" | "apple" | "cartesia" | "piper" | "deepgram")}
-              className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
+              className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
             >
               <option value="kokoro">Kokoro-82M — natural voice (local, ~300MB)</option>
               <option value="piper">Piper ONNX — lightweight voice (local, ~50MB) ✅ M2</option>
@@ -850,7 +853,7 @@ export default function SettingsPage() {
             <select
               value={sttEngine}
               onChange={(e) => setSttEngine(e.target.value as "whisper" | "moonshine" | "groq" | "deepgram")}
-              className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
+              className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
             >
               <optgroup label="Local — free, offline">
                 <option value="whisper">Whisper — large-v3-turbo default (M4) / small or base (M2)</option>
@@ -890,7 +893,7 @@ export default function SettingsPage() {
                 <select
                   value={whisperModel}
                   onChange={(e) => setWhisperModel(e.target.value)}
-                  className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
+                  className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
                 >
                   <option value="tiny">tiny — ~75MB, fastest, lower accuracy</option>
                   <option value="base">base — ~150MB, good for M2 lightweight ✅ M2</option>
@@ -932,7 +935,7 @@ export default function SettingsPage() {
                 <select
                   value={moonshineModel}
                   onChange={(e) => setMoonshineModel(e.target.value as "moonshine/tiny" | "moonshine/base")}
-                  className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
+                  className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
                 >
                   <option value="moonshine/tiny">tiny — ~25 MB, fastest ✅ M2 recommended</option>
                   <option value="moonshine/base">base — ~75 MB, more accurate</option>
@@ -967,7 +970,7 @@ export default function SettingsPage() {
                 <select
                   value={groqSttModel}
                   onChange={(e) => setGroqSttModel(e.target.value)}
-                  className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
+                  className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
                 >
                   <option value="whisper-large-v3-turbo">whisper-large-v3-turbo — best quality (recommended)</option>
                   <option value="whisper-large-v3">whisper-large-v3 — most accurate, slower</option>
@@ -997,7 +1000,7 @@ export default function SettingsPage() {
                 <select
                   value={deepgramSttModel}
                   onChange={(e) => setDeepgramSttModel(e.target.value)}
-                  className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
+                  className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
                 >
                   <option value="nova-3">nova-3 — most accurate (recommended)</option>
                   <option value="nova-2">nova-2 — slightly faster</option>
@@ -1035,10 +1038,8 @@ export default function SettingsPage() {
           </p>
 
           {health?.deepseek_configured ? (
-            <div className="flex items-center gap-3">
-              <div className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-secondary font-mono">
-                sk-••••••••••••••••••••••••
-              </div>
+            <div className="settings-provider-row flex flex-wrap items-center gap-2">
+              <p className="settings-key-status text-sm font-medium text-status-ok">Key configured</p>
               <button
                 onClick={handleTestDeepSeekKey}
                 disabled={dsTesting}
@@ -1106,10 +1107,8 @@ export default function SettingsPage() {
           </p>
 
           {health?.groq_configured ? (
-            <div className="flex items-center gap-3">
-              <div className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-secondary font-mono">
-                gsk_••••••••••••••••••••••••
-              </div>
+            <div className="settings-provider-row flex flex-wrap items-center gap-2">
+              <p className="settings-key-status text-sm font-medium text-status-ok">Key configured</p>
               <button onClick={handleRemoveGroqKey} disabled={groqSaving}
                 className="flex items-center gap-1.5 px-4 py-2.5 bg-status-error/12 hover:bg-status-error/12 border border-status-error/30 rounded-xl text-status-error text-sm disabled:opacity-50">
                 <Trash2 size={14} /> Remove
@@ -1159,10 +1158,8 @@ export default function SettingsPage() {
           </p>
 
           {health?.gemini_configured ? (
-            <div className="flex items-center gap-3">
-              <div className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-secondary font-mono">
-                AIza••••••••••••••••••••••••
-              </div>
+            <div className="settings-provider-row flex flex-wrap items-center gap-2">
+              <p className="settings-key-status text-sm font-medium text-status-ok">Key configured</p>
               <button
                 onClick={handleTestGeminiKey}
                 disabled={geminiTesting}
@@ -1229,10 +1226,8 @@ export default function SettingsPage() {
           </p>
 
           {health?.cartesia_configured ? (
-            <div className="flex items-center gap-3">
-              <div className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-secondary font-mono">
-                sk-••••••••••••••••••••••••
-              </div>
+            <div className="settings-provider-row flex flex-wrap items-center gap-2">
+              <p className="settings-key-status text-sm font-medium text-status-ok">Key configured</p>
               <button
                 onClick={handleRemoveCartesiaKey}
                 disabled={cartesiaSaving}
@@ -1299,7 +1294,7 @@ export default function SettingsPage() {
                   value={cartesiaVoiceId}
                   onChange={(e) => setCartesiaVoiceId(e.target.value)}
                   placeholder="Voice ID (UUID)"
-                  className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm font-mono placeholder:text-text-muted focus:outline-none focus:border-accent/40"
+                  className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm font-mono placeholder:text-text-muted focus:outline-none focus:border-accent/40"
                 />
                 <button
                   onClick={handleSaveCartesiaVoice}
@@ -1327,7 +1322,7 @@ export default function SettingsPage() {
               <select
                 value={cartesiaModel}
                 onChange={(e) => setCartesiaModel(e.target.value as "sonic-2" | "sonic-english")}
-                className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
+                className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
               >
                 <option value="sonic-2">sonic-2 — best quality</option>
                 <option value="sonic-english">sonic-english — faster &amp; cheaper</option>
@@ -1364,10 +1359,8 @@ export default function SettingsPage() {
           </p>
 
           {health?.deepgram_configured ? (
-            <div className="flex items-center gap-3">
-              <div className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-secondary font-mono">
-                ••••••••••••••••••••••••••••••••••••••••
-              </div>
+            <div className="settings-provider-row flex flex-wrap items-center gap-2">
+              <p className="settings-key-status text-sm font-medium text-status-ok">Key configured</p>
               <button
                 onClick={handleRemoveDeepgramKey}
                 disabled={deepgramSaving}
@@ -1420,7 +1413,7 @@ export default function SettingsPage() {
               <select
                 value={deepgramModel}
                 onChange={(e) => setDeepgramModel(e.target.value)}
-                className="flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
+                className="min-w-0 flex-1 bg-surface-2 border border-border-default rounded-xl px-4 py-2.5 text-sm"
               >
                 <option value="aura-2-en-us">aura-2-en-us — best quality</option>
                 <option value="aura-asteria-en">aura-asteria-en — fastest &amp; cheapest</option>
@@ -1448,7 +1441,7 @@ export default function SettingsPage() {
 
         {/* Upload question bank */}
         <div className="bg-surface-1 border border-border-subtle rounded-2xl p-5 mb-5">
-          <h2 className="text-sm font-semibold text-text-primary mb-2">Upload Question Bank</h2>
+          <h2 id="question-import" className="text-sm font-semibold text-text-primary mb-2">Upload Question Bank</h2>
           <p className="text-xs text-text-muted mb-4">
             CSV must have: <code className="bg-surface-2 px-1 rounded">topic</code>, <code className="bg-surface-2 px-1 rounded">question</code>.
             Optional: <code className="bg-surface-2 px-1 rounded">difficulty</code>, <code className="bg-surface-2 px-1 rounded">company</code>, <code className="bg-surface-2 px-1 rounded">category</code>, <code className="bg-surface-2 px-1 rounded">expected_keywords</code>
@@ -1487,8 +1480,8 @@ export default function SettingsPage() {
             {topics.length === 0 && <p className="text-text-muted text-sm col-span-2">No questions loaded yet.</p>}
           </div>
         </div>
-      </div>
-    </div>
+        </div>
+      </main>
   </>
 );
 }
@@ -1496,9 +1489,9 @@ export default function SettingsPage() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between">
+    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
       <span className="text-text-secondary">{label}</span>
-      <span className="text-text-primary font-mono text-xs">{value}</span>
+      <span className="min-w-0 break-words font-mono text-sm text-text-primary">{value}</span>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   Calendar, List, Pencil, Check,
 } from "lucide-react";
 import { api, GeneratedQuestion, ResumeEntry } from "@/lib/api";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 
@@ -470,21 +471,11 @@ export default function GeneratePage() {
           { label: "Generate Questions" },
         ]}
       />
-      <div className="min-h-screen bg-surface-0 text-white p-6">
+      <main className="app-page app-content min-h-screen bg-surface-0 text-text-primary">
         <div className="max-w-3xl mx-auto">
 
 
-        {/* Header */}
-
-        <div className="mb-5">
-          <h1 className="text-xl font-bold flex items-center gap-2">
-            <Sparkles size={20} className="text-accent" />
-            Generate Interview Questions
-          </h1>
-          <p className="text-text-secondary text-sm mt-1">
-            Generate from files, enter topics, or build a structured daily practice set.
-          </p>
-        </div>
+        <PageHeader title="Question Lab" description="Create questions from your files, a topic, or a daily practice set." className="mb-6" />
 
         {/* ── Library — shared across all tabs ──────────────────────────────── */}
         <div className="bg-surface-1 border border-border-subtle rounded-2xl p-5 mb-4">
@@ -559,23 +550,16 @@ export default function GeneratePage() {
           )}
         </div>
 
-        {/* ── Tab navigation ─────────────────────────────────────────────────── */}
-        <div className="flex gap-2 mb-5">
+        <div className="app-lab-tabs mb-5" role="group" aria-label="Question generation mode">
           {([
-            { id: "daily",   label: "Daily Practice", icon: <Calendar size={14} />,  color: "purple" },
-            { id: "library", label: "From Library",   icon: <BookOpen size={14} />,  color: "blue"   },
-            { id: "topics",  label: "Enter Topics",   icon: <List size={14} />,      color: "blue"   },
-          ] as const).map(({ id, label, icon, color }) => {
-            const active = tab === id;
-            const on  = color === "purple" ? "bg-accent border-accent/40 text-white" : "bg-accent border-accent/40 text-white";
-            const off = "bg-surface-1 border-border-default text-text-secondary hover:text-white hover:border-border-strong";
-            return (
-              <button key={id} onClick={() => setTab(id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition-colors ${active ? on : off}`}>
-                {icon} {label}
-              </button>
-            );
-          })}
+            { id: "daily", label: "Daily practice", icon: Calendar },
+            { id: "library", label: "From files", icon: BookOpen },
+            { id: "topics", label: "By topic", icon: List },
+          ] as const).map(({ id, label, icon: Icon }) => (
+            <button type="button" key={id} onClick={() => setTab(id)} aria-pressed={tab === id}>
+              <Icon size={15} aria-hidden="true" /> {label}
+            </button>
+          ))}
         </div>
 
         {/* ══════════════════════════════════════════════════════════════════════
@@ -677,7 +661,7 @@ export default function GeneratePage() {
               <h2 className="text-sm font-semibold text-text-primary mb-1">Select categories</h2>
               <p className="text-xs text-text-muted mb-4">Pick topics to practice and set the question count per category.</p>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {/* Fixed categories */}
                 {DAILY_CATS.map((cat) => {
                   const state = dailyCats[cat.id];
@@ -795,8 +779,8 @@ export default function GeneratePage() {
           </>
         )}
 
-      </div>
-    </div>
+        </div>
+      </main>
     </>
   );
 }

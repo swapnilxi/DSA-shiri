@@ -81,6 +81,9 @@ CREATE TABLE IF NOT EXISTS response_followups (
 );
 
 -- DSA submissions, execution status, feedback, and spaced repetition tracking
+-- Mark whether a DSA submission has already been rewarded with the solve XP.
+-- This exists so repeated submissions and retries cannot award the solve reward
+-- more than once for the same submission.
 CREATE TABLE IF NOT EXISTS dsa_submissions (
     id                      INTEGER PRIMARY KEY AUTOINCREMENT,
     question_id             INTEGER NOT NULL REFERENCES questions(id),
@@ -97,7 +100,8 @@ CREATE TABLE IF NOT EXISTS dsa_submissions (
     edge_cases_json         TEXT DEFAULT '[]',
     optimizations_json      TEXT DEFAULT '[]',
     submitted_at            DATETIME DEFAULT CURRENT_TIMESTAMP,
-    next_review_at          DATETIME
+    next_review_at          DATETIME,
+    solve_awarded           INTEGER DEFAULT 0
 );
 
 -- Global persistent learning state: XP, level, daily streak, active quest, achievements
@@ -120,3 +124,28 @@ CREATE INDEX IF NOT EXISTS idx_session_questions_session ON session_questions(se
 CREATE INDEX IF NOT EXISTS idx_response_followups_response ON response_followups(response_id);
 CREATE INDEX IF NOT EXISTS idx_dsa_submissions_question ON dsa_submissions(question_id);
 CREATE INDEX IF NOT EXISTS idx_dsa_submissions_date ON dsa_submissions(submitted_at);
+
+-- DSA-specific topic mastery, separate from interview mastery.
+-- Written only by DSA coding submissions; interview scoring continues to write
+-- the legacy topic_mastery table. This keeps the two evidence types isolated.
+CREATE TABLE IF NOT EXISTS dsa_topic_mastery (
+    topic           TEXT UNIQUE NOT NULL,
+    avg_score       REAL DEFAULT 0,
+    attempts        INTEGER DEFAULT 0,
+    last_practiced  DATETIME
+);
+
+-- Prevent duplicate solve rewards from duplicate submissions/retries.
+-- This is the authoritative per-question solve lock, used by the router and by
+-- the migration backfill below.
+CREATE TABLE IF NOT EXISTS solved_question_rewards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_id INTEGER NOT NULL,
+    submission_id INTEGER NOT NULL,
+    awarded_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (submission_id) REFERENCES dsa_submissions(id),
+    UNIQUE (question_id)
+);
+CREATE INDEX IF NOT EXISTS idx_solved_question_rewards_question ON solved_question_rewards(question_id);
+
+CREATE INDEX IF NOT EXISTS idx_dsa_topic_mastery_topic ON dsa_topic_mastery(topic);

@@ -6,6 +6,7 @@ import {
   Download, Trash2, Plus, Edit2, X, Save, Check, Upload, FileText, CheckCircle2,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { AppDialog } from "@/components/ui/AppDialog";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 
@@ -33,8 +34,8 @@ const EMPTY_FORM: QuestionForm = {
 };
 
 const TABLES = [
-  { name: "sessions",      label: "Sessions",      desc: "Every interview session" },
   { name: "questions",     label: "Questions",     desc: "Loaded question bank" },
+  { name: "sessions",      label: "Sessions",      desc: "Every interview session" },
   { name: "responses",     label: "Responses",     desc: "Your spoken answers (transcribed)" },
   { name: "scores",        label: "Scores",        desc: "Per-answer rubric scores" },
   { name: "topic_mastery", label: "Topic Mastery", desc: "Rolling averages per topic" },
@@ -55,7 +56,7 @@ function defaultColumnWidth(column: string) {
 
 export default function DatabasePage() {
   const router = useRouter();
-  const [activeTable, setActiveTable] = useState("sessions");
+  const [activeTable, setActiveTable] = useState(TABLES[0].name);
   const [data, setData] = useState<TableData | null>(null);
   const [loading, setLoading] = useState(false);
   const [sortCol, setSortCol] = useState<string | null>(null);
@@ -307,15 +308,14 @@ export default function DatabasePage() {
           { label: "Database" },
         ]}
       />
-      <div className="min-h-screen bg-surface-0 text-white flex flex-col">
+      <main className="app-page flex min-h-screen flex-col bg-surface-0 text-text-primary">
 
       {/* ── Header ── */}
-      <div className="flex items-center gap-4 px-6 py-4 bg-surface-1 border-b border-border-subtle flex-wrap">
+      <div className="flex flex-wrap items-center gap-3 border-b border-border-subtle bg-surface-1 px-4 py-4 sm:px-6">
         <Database size={18} className="text-accent" />
-        <h1 className="text-base font-semibold">Database</h1>
-        <span className="text-xs text-text-muted font-mono">voicelearning.db</span>
+        <h1 className="app-page-title">Question Bank</h1>
 
-        <div className="ml-auto flex items-center gap-2 flex-wrap">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
           {data && <span className="text-xs text-text-muted">{data.count} rows</span>}
 
           {/* Add Question (questions table only) */}
@@ -348,8 +348,8 @@ export default function DatabasePage() {
             </button>
           )}
 
-          <button onClick={() => load(activeTable)}
-            className="p-1.5 rounded-lg bg-surface-2 hover:bg-surface-3 text-text-secondary hover:text-white">
+          <button aria-label="Refresh table" onClick={() => load(activeTable)}
+            className="app-control grid min-w-11 place-items-center rounded-lg bg-surface-2 text-text-secondary hover:bg-surface-3">
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
           </button>
         </div>
@@ -363,9 +363,21 @@ export default function DatabasePage() {
         </div>
       )}
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="border-b border-border-subtle p-4 md:hidden">
+        <label htmlFor="question-bank-table" className="mb-1 block text-sm font-semibold">Table</label>
+        <select id="question-bank-table" value={activeTable}
+          onChange={(event) => {
+            const table = TABLES.find(({ name }) => name === event.target.value);
+            if (table) setActiveTable(table.name);
+          }}
+          className="app-control w-full rounded-xl border border-border-default bg-surface-1 px-3"
+        >
+          {TABLES.map(({ name, label }) => <option key={name} value={name}>{label}</option>)}
+        </select>
+      </div>
+      <div className="flex min-w-0 flex-1 overflow-hidden">
         {/* ── Sidebar ── */}
-        <div className="w-52 shrink-0 bg-surface-1 border-r border-border-subtle p-3 space-y-1">
+        <div className="hidden w-52 shrink-0 bg-surface-1 md:block border-r border-border-subtle p-3 space-y-1">
           {TABLES.map((t) => (
             <button
               key={t.name}
@@ -383,7 +395,7 @@ export default function DatabasePage() {
         </div>
 
         {/* ── Main ── */}
-        <div className="flex-1 overflow-auto p-0">
+        <div className="min-w-0 flex-1 overflow-auto" tabIndex={0} role="region" aria-label={active.label + " table"}>
           {loading && (
             <div className="flex items-center justify-center h-48 text-text-muted text-sm">
               Loading {active.label}…
@@ -530,15 +542,14 @@ export default function DatabasePage() {
 
       {/* ── Add / Edit Modal (questions only) ── */}
       {modal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-surface-1 border border-border-default rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+        <AppDialog titleId="question-form-title" onClose={() => setModal(null)}>
 
             {/* Modal header */}
             <div className="flex items-center justify-between px-6 pt-5 pb-4">
-              <h2 className="text-base font-semibold">
+              <h2 id="question-form-title" className="text-xl font-semibold">
                 {modal.mode === "edit" ? "Edit Question" : "Add Question"}
               </h2>
-              <button onClick={() => setModal(null)} className="text-text-muted hover:text-white">
+              <button aria-label="Close question editor" onClick={() => setModal(null)} className="app-control grid min-w-11 place-items-center text-text-muted hover:text-text-primary">
                 <X size={18} />
               </button>
             </div>
@@ -792,10 +803,9 @@ export default function DatabasePage() {
               )}
 
             </div>
-          </div>
-        </div>
+        </AppDialog>
       )}
-    </div>
+    </main>
     </>
   );
 }

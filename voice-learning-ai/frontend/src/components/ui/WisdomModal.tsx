@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Sparkles, X, Compass, Shield, Quote, RefreshCw } from "lucide-react";
+import { Sparkles, X, RefreshCw } from "lucide-react";
+import { AppDialog } from "./AppDialog";
 
 interface WisdomQuote {
   quote: string;
@@ -65,124 +66,38 @@ export function WisdomModal({ isOpen, onClose }: Props) {
     setIndex((prev) => (prev + 1) % WISDOM_COLLECTION.length);
   };
 
-  const themeColors: Record<WisdomQuote["theme"], { bg: string; text: string; ring: string; dot: string }> = {
-    Wisdom:   { bg: "bg-accent/10", text: "text-accent", ring: "ring-1 ring-accent/25", dot: "bg-accent" },
-    Courage:  { bg: "bg-gold/10", text: "text-gold", ring: "ring-1 ring-gold/30", dot: "bg-gold" },
-    Focus:    { bg: "bg-status-warn/10", text: "text-status-warn", ring: "ring-1 ring-status-warn/30", dot: "bg-status-warn" },
-    Mastery:  { bg: "bg-status-ok/10", text: "text-status-ok", ring: "ring-1 ring-status-ok/30", dot: "bg-status-ok" },
+  const themeColors: Record<WisdomQuote["theme"], { bg: string; text: string }> = {
+    Wisdom:   { bg: "bg-accent/10", text: "text-accent" },
+    Courage:  { bg: "bg-gold/10", text: "text-gold" },
+    Focus:    { bg: "bg-status-warn/10", text: "text-status-warn" },
+    Mastery:  { bg: "bg-status-ok/10", text: "text-status-ok" },
   };
 
   const theme = themeColors[current.theme];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      {/* Backdrop click to close */}
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute inset-0 cursor-default"
-        aria-label="Close"
-      />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-border-default bg-surface-1 shadow-lg shadow-black/40"
-      >
-        {/* Subtle top accent */}
-        <div className="h-0.5 bg-gradient-to-r from-accent/40 via-gold/40 to-accent/0" />
-
-        <div className="mx-6 mt-6 flex items-center justify-between border-b border-border-subtle pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-2 ring-1 ring-border-subtle">
-              <Compass size={15} className="text-accent" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-text-primary tracking-tight">
-                Wisdom & Courage
-              </h2>
-              <p className="text-[11px] text-text-muted">
-                Mindset anchors for high-stakes technical interviews
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1 text-text-muted transition-colors hover:bg-surface-2 hover:text-text-primary"
-            aria-label="Close"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between">
-          <span
-            className={[
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
-              theme.bg,
-              theme.text,
-              theme.ring,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            <span
-              className={["size-1.5 rounded-full", theme.dot]
-                .filter(Boolean)
-                .join(" ")}
-            />
-            {current.theme}
-          </span>
-          <span className="text-[11px] text-text-muted font-mono">
-            Reflection {index + 1} of {WISDOM_COLLECTION.length}
-          </span>
-        </div>
-
-        <blockquote className="mt-5 px-5 py-5 border border-border-subtle bg-surface-0/40 rounded-xl">
-          <Quote
-            size={18}
-            className="text-text-muted/40 absolute top-4 right-4"
-            aria-hidden="true"
-          />
-          <p className="pl-6 text-base font-medium leading-relaxed text-text-primary italic pr-7">
-            &ldquo;{current.quote}&rdquo;
-          </p>
-          <p className="mt-3 text-right text-xs text-accent font-medium">
-            — {current.source}
-          </p>
-        </blockquote>
-
-        <div className="mx-6 mb-6 flex items-start gap-3 p-3.5 border border-gold/20 bg-gold/5 rounded-xl">
-          <Sparkles size={13} className="text-gold shrink-0 mt-0.5" />
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-gold font-semibold mb-1">
-              Today&apos;s Anchor
-            </p>
-            <p className="text-xs leading-relaxed text-text-secondary">
-              {current.action}
-            </p>
-          </div>
-        </div>
-
-        <div className="mx-6 mt-2 flex items-center justify-between gap-3 border-t border-border-subtle pt-4">
-          <button
-            type="button"
-            onClick={handleNext}
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary"
-          >
-            <RefreshCw size={12} />
-            Next reflection
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex items-center justify-center rounded-md bg-accent px-5 py-2 text-xs font-semibold text-surface-0 shadow-sm shadow-accent/20 transition-all hover:bg-accent-bright"
-          >
-            Ready to Begin
-          </button>
-        </div>
+    <AppDialog titleId="reflection-title" onClose={onClose}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="reflection-title" className="text-xl font-semibold">Reflection</h2>
+        <button type="button" onClick={onClose} className="app-reflection-button" aria-label="Close reflection">
+          <X size={18} aria-hidden="true" />
+        </button>
       </div>
-    </div>
+      <div className="my-4 flex flex-wrap items-center justify-between gap-2">
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${theme.bg} ${theme.text}`}>{current.theme}</span>
+        <span className="text-sm tabular-nums text-text-muted">{index + 1} of {WISDOM_COLLECTION.length}</span>
+      </div>
+      <blockquote className="rounded-xl bg-surface-2/65 p-4">
+        <p className="text-base font-medium italic leading-relaxed">“{current.quote}”</p>
+        <cite className="mt-2 block text-sm not-italic text-text-secondary">{current.source}</cite>
+      </blockquote>
+      <p className="my-4 flex items-start gap-2 text-sm text-text-secondary">
+        <Sparkles size={16} aria-hidden="true" className="mt-1 shrink-0 text-accent" />
+        {current.action}
+      </p>
+      <button type="button" onClick={handleNext} className="app-primary-action">
+        <RefreshCw size={16} aria-hidden="true" /> Next reflection
+      </button>
+    </AppDialog>
   );
 }

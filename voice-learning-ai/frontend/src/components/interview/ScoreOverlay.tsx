@@ -17,7 +17,7 @@ export function ScoreOverlay({ score }: Props) {
   const color = pct >= 80 ? "text-status-ok" : pct >= 60 ? "text-status-warn" : "text-status-error";
 
   return (
-    <div className="absolute right-4 top-16 w-72 bg-surface-1/95 backdrop-blur border border-border-default rounded-2xl p-4 shadow-2xl">
+    <div className="min-w-0 rounded-2xl border border-border-default bg-surface-1 p-4">
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Score</span>
         <span className={`text-2xl font-bold ${color}`}>{pct.toFixed(0)}<span className="text-sm text-text-muted">/100</span></span>
@@ -30,7 +30,7 @@ export function ScoreOverlay({ score }: Props) {
             <div className="flex-1 h-1.5 bg-surface-3 rounded-full overflow-hidden">
               <div
                 className={`h-full ${d.color} rounded-full transition-all duration-700`}
-                style={{ width: `${(score[d.key] / d.max) * 100}%` }}
+                style={{ width: `${Math.max(0, Math.min(100, (score[d.key] / d.max) * 100))}%` }}
               />
             </div>
             <span className="text-xs text-text-secondary w-8 text-right">{score[d.key].toFixed(0)}</span>
@@ -38,7 +38,7 @@ export function ScoreOverlay({ score }: Props) {
         ))}
       </div>
 
-      <p className="text-xs text-text-primary leading-relaxed border-t border-border-default pt-3">
+      <p className="border-t border-border-default pt-3 text-sm leading-relaxed text-text-primary">
         {score.llm_feedback}
       </p>
 

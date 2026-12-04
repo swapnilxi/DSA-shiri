@@ -189,8 +189,7 @@ ALTER TABLE dsa_submissions ADD COLUMN error_output  TEXT;
 
 **Migration mechanics:** add the additive DDL to `schema.sql` (idempotent via `IF NOT EXISTS` where possible) and extend `_ensure_column` for the `ALTER`s, in the existing startup path — no new migration framework in this step. Add a `schema_migrations` table only when the Lab lands its second schema change.
 
-### 5.3 Review scheduling (replaces the constant)
-
+**Phase 2.2.3 note:** as of 2026-11-16 the implemented form of this §5.4 separation is the narrower DSA-only variant: a dedicated `dsa_topic_mastery(topic, avg_score, attempts, last_practiced)` table written only by DSA coding submissions, with interview scoring left on the legacy `topic_mastery` table. The doc's broader `topic_stats(topic, source)` proposal is still valid and compatible; if it is later approved, `topic_stats` can be added alongside both mastery tables without merging them.
 A per-problem ladder, stored implicitly in `dsa_submissions.next_review_at` plus a derived `streak_stage`:
 
 | Outcome | Next review | Ladder |
