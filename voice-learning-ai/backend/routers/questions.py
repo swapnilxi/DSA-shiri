@@ -1,46 +1,25 @@
 """
 Question bank management — list, filter, upload CSV, and CRUD.
 """
-import io
-import aiosqlite
-import pandas as pd
-from fastapi import APIRouter, UploadFile, File, HTTPException, Query
+import os
 from typing import Optional
+
+import aiosqlite
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel
 
 from config import settings
-from models.question import QuestionOut, QuestionFilter
-import os
+from services.question_bank import (
+    RANDOM_FILTER_ALIASES,
+    build_practice_set,
+    import_csv_questions,
+)
 
 router = APIRouter(prefix="/questions", tags=["questions"])
 
-DB_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", settings.database_path))
-
-REQUIRED_COLUMNS = {"topic", "question"}
-OPTIONAL_COLUMNS = {"difficulty", "company", "category", "expected_keywords"}
-
-PRACTICE_SET_SLOTS = [
-    ("DSA", 1, ["dsa", "algorithms", "arrays", "dynamic programming", "graphs", "linked lists", "trees", "recursion", "tries"]),
-    ("System Design", 1, ["system design"]),
-    ("Real-Life Scenario-Based", 1, ["real-life scenario-based"]),
-    ("Large Scale System", 1, ["large scale system"]),
-    ("Leadership / Behavioral", 1, ["leadership", "behavioral"]),
-    ("Python", 1, ["python"]),
-    ("Computer Vision", 3, ["computer vision"]),
-]
-
-RANDOM_FILTER_ALIASES = {
-    "dsa": [
-        "dsa", "algorithms", "arrays", "dynamic programming", "graphs",
-        "linked lists", "trees", "recursion", "tries", "trie",
-    ],
-    "system design": ["system design", "designing"],
-    "computer vision": ["computer vision"],
-    "real-life scenario-based": ["real-life scenario-based"],
-    "large scale system": ["large scale system"],
-    "leadership / behavioral": ["leadership", "behavioral"],
-    "python": ["python"],
-}
+DB_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", settings.database_path)
+)
 
 
 class QuestionIn(BaseModel):
@@ -59,8 +38,14 @@ async def create_question(body: QuestionIn):
         cur = await db.execute(
             """INSERT INTO questions (topic, question, difficulty, company, category, expected_keywords)
                VALUES (?, ?, ?, ?, ?, ?)""",
-            (body.topic, body.question, body.difficulty or "Medium",
-             body.company or None, body.category or None, body.expected_keywords or None),
+            (
+                body.topic,
+                body.question,
+                body.difficulty or "Medium",
+                body.company or None,
+                body.category or None,
+                body.expected_keywords or None,
+            ),
         )
         await db.commit()
         row_id = cur.lastrowid
@@ -76,9 +61,15 @@ async def update_question(question_id: int, body: QuestionIn):
             """UPDATE questions
                SET topic=?, question=?, difficulty=?, company=?, category=?, expected_keywords=?
                WHERE id=?""",
-            (body.topic, body.question, body.difficulty or "Medium",
-             body.company or None, body.category or None, body.expected_keywords or None,
-             question_id),
+            (
+                body.topic,
+                body.question,
+                body.difficulty or "Medium",
+                body.company or None,
+                body.category or None,
+                body.expected_keywords or None,
+                question_id,
+            ),
         )
         await db.commit()
         async with db.execute("SELECT * FROM questions WHERE id = ?", (question_id,)) as c:
@@ -90,7 +81,7 @@ async def update_question(question_id: int, body: QuestionIn):
 
 @router.get("/random", response_model=list[dict])
 async def random_questions(
-    categories: Optional[str] = Query(None),  # comma-separated category names
+    categories: Optional[str] = Query(None),
     limit: int = Query(10, le=50),
 ):
     """Return N random questions, optionally filtered by category (LIKE match on category or topic)."""
@@ -125,72 +116,7 @@ async def random_questions(
 @router.get("/practice-set", response_model=list[dict])
 async def practice_set():
     """Return the fixed 10-question daily practice distribution."""
-    selected: list[dict] = []
-    selected_ids: set[int] = set()
-    missing: list[str] = []
-
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-
-        for label, count, aliases in PRACTICE_SET_SLOTS:
-            conditions = []
-            params: list = []
-            for alias in aliases:
-                conditions.append(
-                    "(LOWER(COALESCE(category,'')) LIKE ? OR LOWER(COALESCE(topic,'')) LIKE ?)"
-                )
-                params.extend([f"%{alias.lower()}%", f"%{alias.lower()}%"])
-
-            excluded = ""
-            if selected_ids:
-                placeholders = ",".join("?" * len(selected_ids))
-                excluded = f" AND id NOT IN ({placeholders})"
-                params.extend(selected_ids)
-            if label == "System Design":
-                excluded += (
-                    " AND LOWER(COALESCE(category,'')) NOT LIKE '%large scale%'"
-                    " AND LOWER(COALESCE(topic,'')) NOT LIKE '%large scale%'"
-                )
-            params.append(count)
-
-            async with db.execute(
-                f"""SELECT * FROM questions
-                    WHERE ({' OR '.join(conditions)}){excluded}
-                    ORDER BY RANDOM() LIMIT ?""",
-                params,
-            ) as cursor:
-                rows = [dict(row) for row in await cursor.fetchall()]
-
-            if len(rows) < count:
-                missing.append(f"{label} ({count - len(rows)} missing)")
-                continue
-
-            for row in rows:
-                row["practice_category"] = label
-                selected.append(row)
-                selected_ids.add(row["id"])
-
-        if missing:
-            raise HTTPException(
-                409,
-                "Cannot build the 10-question Practice Set. Add questions for: "
-                + ", ".join(missing),
-            )
-
-        placeholders = ",".join("?" * len(selected_ids))
-        async with db.execute(
-            f"SELECT * FROM questions WHERE id NOT IN ({placeholders}) ORDER BY RANDOM() LIMIT 1",
-            list(selected_ids),
-        ) as cursor:
-            random_row = await cursor.fetchone()
-
-    if not random_row:
-        raise HTTPException(409, "Cannot add the final random question.")
-
-    random_question = dict(random_row)
-    random_question["practice_category"] = "Random"
-    selected.append(random_question)
-    return selected
+    return await build_practice_set(DB_PATH)
 
 
 @router.get("/", response_model=list[dict])
@@ -199,7 +125,8 @@ async def list_questions(
     difficulty: Optional[str] = Query(None),
     company: Optional[str] = Query(None),
     category: Optional[str] = Query(None),
-    limit: int = Query(50, le=200),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
 ):
     conditions = ["1=1"]
     params: list = []
@@ -220,8 +147,8 @@ async def list_questions(
         conditions.append("LOWER(COALESCE(category,'')) LIKE ?")
         params.append(f"%{category.lower()}%")
 
-    sql = f"SELECT * FROM questions WHERE {' AND '.join(conditions)} LIMIT ?"
-    params.append(limit)
+    sql = f"SELECT * FROM questions WHERE {' AND '.join(conditions)} ORDER BY id LIMIT ? OFFSET ?"
+    params.extend((limit, offset))
 
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
@@ -233,7 +160,9 @@ async def list_questions(
 @router.get("/topics")
 async def list_topics():
     async with aiosqlite.connect(DB_PATH) as db:
-        async with db.execute("SELECT DISTINCT topic, COUNT(*) as count FROM questions GROUP BY topic ORDER BY topic") as cur:
+        async with db.execute(
+            "SELECT DISTINCT topic, COUNT(*) as count FROM questions GROUP BY topic ORDER BY topic"
+        ) as cur:
             rows = await cur.fetchall()
     return [{"topic": r[0], "count": r[1]} for r in rows]
 
@@ -250,8 +179,6 @@ async def list_companies():
 
     counts: dict[str, dict[str, str | int]] = {}
     for (raw_company,) in rows:
-        # A question may target multiple companies, stored as
-        # comma-separated tags such as "Apple, Google".
         tags = {tag.strip() for tag in raw_company.split(",") if tag.strip()}
         for tag in tags:
             key = tag.casefold()
@@ -268,54 +195,10 @@ async def upload_question_bank(file: UploadFile = File(...)):
         raise HTTPException(400, "Only CSV files are supported")
 
     contents = await file.read()
-    try:
-        df = pd.read_csv(io.StringIO(contents.decode("utf-8")))
-    except Exception as e:
-        raise HTTPException(400, f"Could not parse CSV: {e}")
-
-    missing = REQUIRED_COLUMNS - set(df.columns.str.lower())
-    if missing:
-        raise HTTPException(400, f"CSV missing required columns: {missing}")
-
-    df.columns = df.columns.str.lower()
-
-    # Drop rows where required columns are blank
-    df["topic"]    = df["topic"].astype(str).str.strip()
-    df["question"] = df["question"].astype(str).str.strip()
-    df = df[(df["topic"] != "") & (df["topic"] != "nan") & (df["question"] != "") & (df["question"] != "nan")]
-
-    # Fill optional columns with defaults
-    for col in OPTIONAL_COLUMNS:
-        if col not in df.columns:
-            df[col] = None
-    if "difficulty" in df.columns:
-        df["difficulty"] = df["difficulty"].fillna("Medium").replace("", "Medium")
-    else:
-        df["difficulty"] = "Medium"
-
-    rows = df[["topic", "question", "difficulty", "company", "category", "expected_keywords"]].to_dict("records")
-    inserted = 0
-
-    async with aiosqlite.connect(DB_PATH) as db:
-        for row in rows:
-            await db.execute(
-                """INSERT INTO questions (topic, question, difficulty, company, category, expected_keywords, source_file)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                (
-                    row["topic"], row["question"], row["difficulty"],
-                    row["company"], row["category"], row["expected_keywords"],
-                    file.filename,
-                ),
-            )
-            inserted += 1
-        await db.commit()
-
-    # Save the file for reference
-    save_path = os.path.join(os.path.dirname(__file__), "..", "..", "data", "question_banks", file.filename)
-    with open(save_path, "wb") as f:
-        f.write(contents)
-
-    return {"inserted": inserted, "filename": file.filename}
+    archive_dir = os.path.join(
+        os.path.dirname(__file__), "..", "..", "data", "question_banks"
+    )
+    return await import_csv_questions(file.filename, contents, DB_PATH, archive_dir)
 
 
 @router.delete("/{question_id}")

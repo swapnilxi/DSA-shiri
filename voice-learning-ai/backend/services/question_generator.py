@@ -3,7 +3,7 @@ Resume-based question generator — given extracted resume text, uses the LLM
 to generate tailored interview questions returned as structured dicts.
 """
 import json
-import re
+from services.json_utils import extract_json as _extract_json
 from services.llm import chat
 
 SYSTEM_PROMPT = """You are a senior technical interviewer at a top FAANG company.
@@ -72,13 +72,3 @@ async def generate_from_resume(
             "expected_keywords": str(q.get("expected_keywords", "")).strip() or None,
         })
     return result
-
-
-def _extract_json(text: str) -> str:
-    match = re.search(r"```(?:json)?\s*([\s\S]+?)\s*```", text)
-    if match:
-        return match.group(1)
-    match = re.search(r"\{[\s\S]+\}", text)
-    if match:
-        return match.group(0)
-    return text

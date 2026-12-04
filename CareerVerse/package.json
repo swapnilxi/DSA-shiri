@@ -1,0 +1,9 @@
+{
+  "name": "careerverse",
+  "private": true,
+  "dependencies": {
+    "jszip": "3.10.1",
+    "pyodide": "0.27.7",
+    "three": "0.170.0"
+  }
+}

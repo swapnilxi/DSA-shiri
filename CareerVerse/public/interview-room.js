@@ -1,0 +1,14 @@
+export function buildInteriorKit(T,scene,mesh,box,sign){
+function human(parent,x,z,skin,suit,hair,seated=false){
+ const g=new T.Group();g.position.set(x,0,z);parent.add(g);
+ const m=(geo,c,x,y,z)=>mesh(geo,c,x,y,z,g);
+ const torso=m(new T.CapsuleGeometry(.34,.46,8,20),suit,0,seated?1.25:1.22,0);torso.scale.set(1,.9,.65);
+ const head=m(new T.SphereGeometry(.25,28,20),skin,0,seated?1.94:1.97,0);head.scale.set(.83,1.13,.9);
+ m(new T.SphereGeometry(.255,24,16,0,Math.PI*2,0,Math.PI*.57),hair,0,seated?2:2.03,0);
+ const h=seated?1.94:1.97;for(let k of [-1,1]){m(new T.SphereGeometry(.04,12,8),skin,k*.21,h,0);m(new T.SphereGeometry(.023,12,8),0x302820,k*.08,h+.035,.205);let arm=m(new T.CapsuleGeometry(.09,.4,6,12),suit,k*.34,seated?1.22:1.22,.08);arm.rotation.x=seated?-1:0;arm.rotation.z=k*.13;m(new T.SphereGeometry(.085,12,10),skin,k*.34,seated?1.05:.94,seated?.36:.08);let leg=m(new T.CapsuleGeometry(.12,.42,6,12),0x26313b,k*.15,seated?.55:.42,seated?.25:0);if(seated)leg.rotation.x=Math.PI/2;m(new T.CapsuleGeometry(.1,.16,6,12),0x22282a,k*.15,.12,seated?.56:.1)}
+ let shirt=box(.23,.42,.06,0xf0eee6,0,1.39,.24,g);let tie=box(.07,.31,.04,0x45656d,0,1.36,.29,g);return g
+}
+function chair(g,x,z,rot=0){let c=new T.Group();c.position.set(x,0,z);c.rotation.y=rot;g.add(c);box(.92,.13,.85,0x39474b,0,.76,0,c);box(.92,.87,.14,0x39474b,0,1.19,-.4,c);for(let k of [-1,1])for(let j of [-1,1])box(.07,.72,.07,0x60696b,k*.34,.36,j*.31,c);return c}
+function reception(g,i){let h=human(g,0,-8.5,0xc69a7b,0x344c58,0x392e29,true);box(2.3,.12,.7,0xe3e2db,0,1.35,-6.9,g);let screen=box(.9,.55,.08,0x283942,.65,1.72,-7.1,g);box(.4,.25,.35,0x313d43,.65,1.42,-7.1,g);let l=sign(i===4?'Café reception':'Reception · Welcome');l.scale.set(.72,.65,.7);l.position.set(0,3.9,-9.4);g.add(l);for(let x of [-13,13]){box(4,4,.08,0x8cb8c7,x,3,-15.65,g);for(let k of [-1,0,1])box(.07,4,.12,0xe8e1d5,x+k*1.9,3,-15.55,g)}return h}
+function meeting(g){box(32,.3,32,0xb4a48f,0,-.15,0,g);box(32,7,.35,0xe6e3da,0,3.5,-16,g);for(let x of [-16,16])box(.35,7,32,0xd8dcd8,x,3.5,0,g);box(32,.1,32,0xeeeae1,0,7,0,g);for(let x of [-8,8]){box(8,4,.12,0x80a9bd,x,3.9,-15.75,g);for(let k of [-1,0,1])box(.1,4,.2,0xe8e9e1,x+k*3.8,3.9,-15.6,g)}box(10,.18,3.4,0x8e6b4e,0,1.05,-2,g);for(let x of [-4,4])for(let z of [-3.2,-.8])box(.17,1,.17,0x333d43,x,.5,z,g);let panel=[];['Alex','Jordan','Sam'].forEach((n,i)=>{let x=(i-1)*3.1;chair(g,x,-4.6,0);let h=human(g,x,-4.6,[0xb88364,0xd6ad8f,0x8d6049][i],[0x26384e,0x58635f,0x343a47][i],[0x2c241e,0x4c3428,0x292827][i],true);panel.push(h);let label=sign(n);label.scale.set(.3,.36,.3);label.position.set(x,2.65,-4.6);g.add(label);box(.85,.04,.65,0xeae8de,x,1.17,-2.9,g);box(.9,.55,.07,0x35424a,x+.65,1.46,-3.1,g)});chair(g,0,.8,Math.PI);box(7,.06,4,0x6b827d,0,.015,4,g);let l=sign('Interview suite');l.position.set(0,6,-15.5);g.add(l);return panel}
+return {reception,meeting}}

@@ -1,0 +1,1 @@
+onmessage=async e=>{try{importScripts('./vendor/pyodide/pyodide.js');let p=await loadPyodide(),out=[];p.setStdout({batched:x=>out.push(x)});p.setStderr({batched:x=>out.push(x)});let r=await p.runPythonAsync(e.data);if(r!==undefined)out.push(String(r));postMessage(out.join('\n')||'Finished (no output)')}catch(e){postMessage(String(e))}}
